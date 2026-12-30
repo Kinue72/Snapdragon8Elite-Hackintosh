@@ -454,8 +454,15 @@ struct KernelHw {
   __attribute__((noinline)) int fwRead(const uint8_t **bytes, uint64_t *size)
   {
     piano_fw_release(&fw);
-    const int rc = piano_fw_load(&piano_fw_pianovideo_vpu35_4v_pin, piano_fw_pianovideo_vpu35_4v, piano_fw_pianovideo_vpu35_4v_size, 60,
-                                 &fw);
+    int rc = piano_fw_load(&piano_fw_pianovideo_vpu35_4v_pin, piano_fw_pianovideo_vpu35_4v, piano_fw_pianovideo_vpu35_4v_size, 60, &fw);
+    for (const FirmwarePin &variant : kFirmwarePins) {
+      if (!rc) break;
+      PianoFirmwarePin pin = piano_fw_pianovideo_vpu35_4v_pin;
+      if (pin.size == variant.bytes && !memcmp(pin.sha256, variant.sha256, sizeof pin.sha256)) continue;
+      pin.size = variant.bytes;
+      memcpy(pin.sha256, variant.sha256, sizeof pin.sha256);
+      rc = piano_fw_load(&pin, nullptr, 0, 0, &fw);
+    }
     if (rc)
       ::note("firmware: %s/%s: %s (%s)", PIANO_FW_DIR, kFirmwarePinPath, piano_fw_error(rc), fw.trail[0] ? fw.trail : "no source tried");
     else

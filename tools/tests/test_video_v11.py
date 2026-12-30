@@ -176,6 +176,7 @@ class BuildScriptGates(unittest.TestCase):
         fw = read_video("VideoFirmware.h")
         self.assertIn("pinCount", fw)
         self.assertIn("kFirmwarePins", fw)
+        self.assertIn("for (const FirmwarePin &variant : kFirmwarePins)", read_video("PianoVideo.cpp"))
 
 
 class NoBinaryFixtures(unittest.TestCase):
